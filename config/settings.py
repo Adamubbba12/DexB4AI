@@ -1,0 +1,11 @@
+# DexB4AI Configuration
+
+MIN_LIQUIDITY = 20000
+
+MIN_VOLUME = 10000
+
+MIN_FDV = 50000
+
+MAX_RESULTS = 3
+
+TARGET_CHAIN = "solana"
