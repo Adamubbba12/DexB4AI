@@ -1,52 +1,62 @@
-from ai.decision import AIDecision
-from ai.signal import SignalQuality
-from ai.entry import EntryPhase
-from ai.probability import Probability
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from ai.score import AIScore
+from ai.action import AIAction
+from ai.timing import TimingScore
 
 
 class MasterAI:
 
     def __init__(self):
 
-        self.decision = AIDecision()
-        self.signal = SignalQuality()
-        self.entry = EntryPhase()
-        self.probability = Probability()
+        self.score = AIScore()
+        self.action = AIAction()
+        self.timing = TimingScore()
 
     def analyze(
         self,
-        confidence,
-        weight,
-        liquidity,
-        risk,
-        age_minutes
+        wallet_confidence,
+        risk_score,
+        probability,
+        liquidity_score,
+        age_minutes,
     ):
 
-        decision = self.decision.decide(
-            confidence,
-            weight,
-            liquidity,
-            risk
+        timing_score = self.timing.calculate(age_minutes)
+
+        final_score = self.score.calculate(
+            wallet_confidence,
+            risk_score,
+            probability,
+            liquidity_score,
+            timing_score,
         )
 
+        decision = self.action.decide(final_score)
+
         return {
-
-            "score": decision["score"],
-
-            "tier": decision["tier"],
-
-            "action": decision["action"],
-
-            "signal": self.signal.stars(
-                decision["score"]
-            ),
-
-            "entry": self.entry.detect(
-                age_minutes
-            ),
-
-            "probability": self.probability.estimate(
-                decision["score"]
-            )
-
+            "score": final_score,
+            "timing": timing_score,
+            "decision": decision,
         }
