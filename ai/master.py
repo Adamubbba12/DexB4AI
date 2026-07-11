@@ -2,25 +2,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 from ai.score import AIScore
 from ai.action import AIAction
 from ai.timing import TimingScore
@@ -40,23 +21,23 @@ class MasterAI:
         risk_score,
         probability,
         liquidity_score,
-        age_minutes,
+        age_minutes
     ):
 
-        timing_score = self.timing.calculate(age_minutes)
+        timing = self.timing.calculate(age_minutes)
 
-        final_score = self.score.calculate(
+        score = self.score.calculate(
             wallet_confidence,
             risk_score,
             probability,
             liquidity_score,
-            timing_score,
+            timing
         )
 
-        decision = self.action.decide(final_score)
+        action = self.action.decide(score)
 
         return {
-            "score": final_score,
-            "timing": timing_score,
-            "decision": decision,
+            "score": score,
+            "timing": timing,
+            "action": action
         }

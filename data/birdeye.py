@@ -36,6 +36,14 @@ class BirdEye:
         if response.status_code != 200:
             return None
 
-        result = response.json()
+        result = response.json().get("data", {})
 
-        return result.get("data", None)
+        return {
+            "marketCap": result.get("marketCap", 0),
+            "website": result.get("website", "N/A"),
+            "twitter": result.get("twitter", "N/A"),
+            "telegram": result.get("telegram", "N/A"),
+            "logoURI": result.get("logoURI", ""),
+            "createdAt": result.get("createdAt"),
+            "raw": result
+        }

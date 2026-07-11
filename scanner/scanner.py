@@ -2,7 +2,16 @@ from data.datasource import DataSource
 from data.merge import Merge
 from engine.normalizer import Normalizer
 from engine.filter import FilterEngine
-from config.settings import MAX_RESULTS
+from engine.engine import MasterEngine
+from config.settings import (
+    MAX_RESULTS,
+    ENABLE_WALLET_TRACKING
+)
+
+try:
+    from wallet.registry import WalletRegistry
+except:
+    WalletRegistry = None
 
 
 class Scanner:
@@ -13,6 +22,12 @@ class Scanner:
         self.normalizer = Normalizer()
         self.merge = Merge()
         self.filter = FilterEngine()
+        self.master = MasterEngine()
+
+        if ENABLE_WALLET_TRACKING and WalletRegistry:
+            self.wallet = WalletRegistry()
+        else:
+            self.wallet = None
 
     def scan(self):
 
@@ -39,38 +54,55 @@ class Scanner:
         print(f"Pairs Loaded: {len(pairs)}")
         print()
 
+        wallet_hits = set()
+
+        if self.wallet:
+
+            print("[3/5] Checking Smart Wallets...")
+
+            try:
+                wallet_hits = self.wallet.scan()
+                print(f"Wallet Hits: {len(wallet_hits)}")
+            except:
+                wallet_hits = set()
+                print("Wallet Registry Offline. Using Market Scanner.")
+
         results = []
 
         for pair in pairs:
 
-            # Normalize DexScreener data
             dex_coin = self.normalizer.normalize(pair)
 
-            # Get extra data from BirdEye using Contract Address
+            if wallet_hits:
+                if dex_coin["contract"] not in wallet_hits:
+                    continue
+
             bird_coin = self.datasource.birdeye.get_token(
                 dex_coin["contract"]
             )
 
-            # Merge DexScreener + BirdEye
             coin = self.merge.merge(
                 dex_coin,
                 bird_coin
             )
 
-            # Filter quality coins
             if not self.filter.is_valid(coin):
                 continue
 
-            # Build Coin Object
-            results.append(
-                self.filter.build_coin(coin)
-            )
+            coin_obj = self.filter.build_coin(coin)
+
+            results.append(coin_obj)
 
             if len(results) >= MAX_RESULTS:
                 break
 
         if not results:
-            print("No quality coins found.")
+
+            if wallet_hits:
+                print("No wallet coins matched filters.")
+            else:
+                print("No quality coins found.")
+
             return
 
         print()
@@ -79,3 +111,4 @@ class Scanner:
 
         for coin in results:
             coin.info()
+            self.master.analyze(coin)

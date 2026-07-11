@@ -1,0 +1,25 @@
+"""
+wallet/constants.py
+"""
+
+TARGET_CHAIN = "solana"
+
+MAX_TRACKED_WALLETS = 100
+
+MIN_BUYERS_FOR_ALERT = 5
+
+MIN_PREPUMP_SCORE = 90
+
+CACHE_TTL = 60
+
+REQUEST_TIMEOUT = 15
+
+MAX_RETRIES = 3
+
+SCAN_INTERVAL = 10
+
+SUPPORTED_ACTIONS = [
+    "BUY",
+    "SELL",
+    "SWAP",
+]

@@ -1,11 +1,21 @@
-# DexB4AI Configuration
+# ==========================================
+# PREPUMP ENGINE
+# ==========================================
 
-MIN_LIQUIDITY = 20000
+MIN_WALLET_SCORE = 70
+MIN_SECURITY_SCORE = 70
+PREPUMP_ALERT_SCORE = 85
+MIN_BUYER_CLUSTER = 2
 
-MIN_VOLUME = 10000
+# ==========================================
+# LOGGER
+# ==========================================
 
-MIN_FDV = 50000
+ENABLE_LOG_FILE = True
+LOG_FILE = "logs/sniper.log"
 
-MAX_RESULTS = 3
+# ==========================================
+# DEBUG
+# ==========================================
 
-TARGET_CHAIN = "solana"
+DEBUG_MODE = True

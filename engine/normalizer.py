@@ -16,17 +16,37 @@ class Normalizer:
 
         coin["fdv"] = pair.get("fdv", 0)
 
+        coin["marketcap"] = pair.get("marketCap", 0)
+
         coin["contract"] = pair["baseToken"]["address"]
 
-        coin["age"] = "Unknown"
+        coin["dex"] = pair.get("dexId", "Unknown")
 
-        coin["website"] = "N/A"
+        # Sabon abu
+        coin["pairCreatedAt"] = pair.get("pairCreatedAt")
+
+        info = pair.get("info", {})
+
+        websites = info.get("websites", [])
+        socials = info.get("socials", [])
+
+        coin["website"] = (
+            websites[0]["url"]
+            if websites else "N/A"
+        )
 
         coin["twitter"] = "N/A"
-
         coin["telegram"] = "N/A"
 
-        coin["dex"] = pair.get("dexId", "Unknown")
+        for social in socials:
+
+            if social.get("type") == "twitter":
+                coin["twitter"] = social.get("url")
+
+            elif social.get("type") == "telegram":
+                coin["telegram"] = social.get("url")
+
+        coin["age"] = "Unknown"
 
         coin["sources"] = []
 
